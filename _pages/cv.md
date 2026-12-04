@@ -38,7 +38,7 @@ redirect_from:
 - Natural Language Processing
 - Machine Learning
 - LLM Reasoning and Reinforcement Learning
-- Hallucination in Vision-Language Models
+- Hallucination in Vision-Language Models (VLM)
 - LLM Truthfulness and Interpretability
 
 ## Publications
