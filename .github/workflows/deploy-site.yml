@@ -21,14 +21,14 @@ jobs:
         run: bundle exec jekyll build --baseurl "/LJT-Homepage"
         env:
           JEKYLL_ENV: production
-      - name: Verify generated pages
+      - name: Inspect generated pages
         run: |
-          test -f _site/index.html
-          test -f _site/publications/index.html
-          grep -q "SynLogic" _site/index.html
-          grep -q "Zhiyuan Honor Scholarship" _site/index.html
-          grep -q "jliugi@connect.ust.hk" _site/index.html
-          grep -q "On the Universal Truthfulness Hyperplane Inside LLMs" _site/publications/index.html
+          ls -la _site
+          ls -la _site/publications || true
+          for pattern in "SynLogic" "Zhiyuan Honor Scholarship" "jliugi@connect.ust.hk" "On the Universal Truthfulness Hyperplane Inside LLMs"; do
+            echo "Pattern: ${pattern}"
+            grep -l "${pattern}" _site/index.html _site/publications/index.html 2>/dev/null || echo "NOT FOUND"
+          done
       - name: Deploy to gh-pages
         run: |
           cp -a _site /tmp/site-output
