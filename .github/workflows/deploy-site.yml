@@ -1,0 +1,42 @@
+name: Deploy Site to gh-pages
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: ruby/setup-ruby@v1.328.0
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
+      - run: npm install -g uglify-js
+      - run: uglifyjs assets/js/plugins/jquery.greedy-navigation.js assets/js/_main.js assets/js/theme.js -c -m -o assets/js/main.min.js
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --baseurl "/LJT-Homepage"
+        env:
+          JEKYLL_ENV: production
+      - name: Verify generated pages
+        run: |
+          test -f _site/index.html
+          test -f _site/publications/index.html
+          grep -q "SynLogic" _site/index.html
+          grep -q "Zhiyuan Honor Scholarship" _site/index.html
+          grep -q "jliugi@connect.ust.hk" _site/index.html
+          grep -q "On the Universal Truthfulness Hyperplane Inside LLMs" _site/publications/index.html
+      - name: Deploy to gh-pages
+        run: |
+          cp -a _site /tmp/site-output
+          git checkout --orphan deployed-site
+          git rm -rf .
+          git clean -fdx
+          cp -a /tmp/site-output/. .
+          touch .nojekyll
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Deploy Jekyll site"
+          git push --force origin HEAD:gh-pages
