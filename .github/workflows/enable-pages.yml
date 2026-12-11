@@ -1,0 +1,34 @@
+name: Enable Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            try {
+              const { data } = await github.rest.repos.getPages({ owner, repo });
+              core.info(`Pages already enabled: ${data.html_url}`);
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              try {
+                const { data } = await github.rest.repos.createPages({
+                  owner,
+                  repo,
+                  build_type: "legacy",
+                  source: { branch: "gh-pages", path: "/" }
+                });
+                core.info(`Pages enabled: ${data.html_url}`);
+              } catch (createError) {
+                core.warning(`Could not enable Pages automatically: ${createError.message}`);
+              }
+            }
