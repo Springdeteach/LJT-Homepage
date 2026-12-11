@@ -106,6 +106,7 @@ exclude:
   - Capfile
   - config
   - Dockerfile
+  - docker-compose.yaml
   - Gemfile
   - Gruntfile.js
   - gulpfile.js
@@ -116,6 +117,14 @@ exclude:
   - package.json*
   - Rakefile
   - README
+  - README.md
+  - AGENTS.md
+  - markdown_generator
+  - scripts
+  - talkmap
+  - talkmap.ipynb
+  - talkmap_out.ipynb
+  - talkmap.py
   - tmp
   - vendor
 keep_files:
@@ -203,6 +212,6 @@ tag_archive:
 # HTML Compression
 compress_html:
   clippings: all
-  comments: ["<!--", " -->"]
+  comments: ["<!-- ", " -->"]
   ignore:
     envs: development
